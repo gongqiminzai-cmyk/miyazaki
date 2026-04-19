@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>マッチングアプリ返信アシスタント</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 16px;
+    }
+
+    .app {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 28px;
+    }
+
+    .description {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #222;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #4a90e2;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    .small-text {
+      color: #666;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .thread-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .thread-item {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .thread-item:hover {
+      border-color: #4a90e2;
+    }
+
+    .thread-item.active {
+      background: #eaf3ff;
+      border-color: #4a90e2;
+    }
+
+    .thread-name {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .thread-meta {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-button {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #333;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-button.active {
+      background: #4a90e2;
+      color: #fff;
+      border-color: #4a90e2;
+    }
+
+    .switch-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .switch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+    }
+
+    .switch-label {
+      font-weight: bold;
+      font-size: 15px;
+      flex: 1;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      display: none;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 999px;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 4px;
+      top: 4px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.25s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: #4a90e2;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .main-button,
+    .sub-button,
+    .danger-button,
+    .neutral-button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .main-button {
+      background: #4a90e2;
+      color: #fff;
+    }
+
+    .main-button:hover {
+      background: #357abd;
+    }
+
+    .sub-button {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .sub-button:hover {
+      background: #0f9f70;
+    }
+
+    .danger-button {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .danger-button:hover {
+      background: #dc2626;
+    }
+
+    .neutral-button {
+      background: #e5e7eb;
+      color: #333;
+    }
+
+    .neutral-button:hover {
+      background: #d1d5db;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .message {
+      text-align: center;
+      min-height: 20px;
+      color: #666;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f9fafb;
+    }
+
+    .history-role {
+      font-size: 12px;
+      font-weight: bold;
+      color: #4a90e2;
+      margin-bottom: 6px;
+    }
+
+    .history-text {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .history-actions {
+      margin-top: 10px;
+    }
+
+    .result-area {
+      margin-top: 24px;
+    }
+
+    .reply-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .reply-title {
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #222;
+    }
+
+    .reply-text {
+      white-space: pre-wrap;
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #eef2ff;
+      color: #4338ca;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 12px auto;
+        padding: 10px;
+      }
+
+      .app {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      h1 {
+        font-size: 22px;
+      }
+
+      .grid,
+      .mode-toggle,
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .switch-label {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="app">
+      <h1>マッチングアプリ返信アシスタント</h1>
+      <p class="description">
+        自分プロフィールは共通保存、相手ごとにスレッド管理。<br />
+        会話履歴を踏まえて、一問一答になりにくい文章案を3つ作ります。
+      </p>
+
+      <div class="layout">
+        <!-- 左 -->
+        <div>
+          <div class="panel section">
+            <div class="section-title">自分の共通プロフィール</div>
+
+            <div class="grid">
+              <div>
+                <label for="myName">名前</label>
+                <input type="text" id="myName" placeholder="例：たくや" />
+              </div>
+
+              <div>
+                <label for="myAge">年齢</label>
+                <input type="number" id="myAge" placeholder="例：32" />
+              </div>
+
+              <div class="full">
+                <label for="myJob">仕事</label>
+                <input type="text" id="myJob" placeholder="例：メーカー勤務" />
+              </div>
+
+              <div class="full">
+                <label for="myHobbies">趣味</label>
+                <input type="text" id="myHobbies" placeholder="例：ジム、柔術、映画、読書" />
+              </div>
+
+              <div class="full">
+                <label for="myWeekend">休日の過ごし方</label>
+                <input type="text" id="myWeekend" placeholder="例：ジムに行ったり映画を見たりします" />
+              </div>
+
+              <div class="full">
+                <label for="myGoal">目的</label>
+                <select id="myGoal">
+                  <option value="natural" selected>まずは自然に会話を続ける</option>
+                  <option value="meet">最終的に自然に会う流れを作る</option>
+                  <option value="invite">会う提案に近づけたい</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="small-text">
+              ここは全相手に共通で使う設定です。1回保存すればOKです。
+            </div>
+
+            <div style="margin-top: 12px;">
+              <button class="sub-button" id="saveMyProfileButton">自分プロフィールを保存</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">相手スレッド一覧</div>
+
+            <label for="newThreadName">新しい相手の名前</label>
+            <input type="text" id="newThreadName" placeholder="例：Aさん" />
+
+            <div style="margin-top: 10px;">
+              <button class="main-button" id="addThreadButton">新しい相手を追加</button>
+            </div>
+
+            <div class="thread-list" id="threadList" style="margin-top: 16px;"></div>
+
+            <div class="button-row">
+              <button class="neutral-button" id="saveThreadButton">相手情報を保存</button>
+              <button class="danger-button" id="deleteThreadButton">この相手を削除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右 -->
+        <div>
+          <div class="panel section">
+            <div class="section-title">1. 相手のプロフィール</div>
+
+            <div id="noThreadMessage" class="small-text">
+              まず左側から相手を追加してください。
+            </div>
+
+            <div id="threadEditor" style="display: none;">
+              <div class="grid">
+                <div>
+                  <label for="targetName">名前</label>
+                  <input type="text" id="targetName" placeholder="例：Aさん" />
+                </div>
+
+                <div>
+                  <label for="targetAge">年齢</label>
+                  <input type="number" id="targetAge" placeholder="例：28" />
+                </div>
+
+                <div>
+                  <label for="targetJob">仕事</label>
+                  <input type="text" id="targetJob" placeholder="例：会社員、看護師" />
+                </div>
+
+                <div>
+                  <label for="conversationStage">会話段階</label>
+                  <select id="conversationStage">
+                    <option value="first">初回</option>
+                    <option value="early" selected>やり取り序盤</option>
+                    <option value="middle">2〜3往復後</option>
+                    <option value="beforeMeet">会う流れを作りたい段階</option>
+                  </select>
+                </div>
+
+                <div class="full">
+                  <label for="targetHobbies">趣味</label>
+                  <input type="text" id="targetHobbies" placeholder="例：映画、カフェ巡り、旅行" />
+                </div>
+
+                <div class="full">
+                  <label for="targetWeekend">休日の過ごし方</label>
+                  <input type="text" id="targetWeekend" placeholder="例：カフェに行ったり家でのんびりします" />
+                </div>
+
+                <div class="full">
+                  <label for="targetIntro">自己紹介文</label>
+                  <textarea id="targetIntro" placeholder="例：映画と美味しいご飯が好きです。休みの日はカフェに行ったり家でのんびり過ごしたりします。"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel section">
+            <div class="section-title">2. モード選択</div>
+
+            <div class="mode-toggle">
+              <button type="button" class="mode-button active" id="modeFirstButton">初回メッセージ作成</button>
+              <button type="button" class="mode-button" id="modeReplyButton">返信作成</button>
+            </div>
+
+            <div class="small-text" id="modeDescription" style="margin-top: 10px;">
+              初回メッセージ向けの文章を作ります。相手プロフィールを中心に使います。
+            </div>
+          </div>
+
+          <div class="panel section" id="messageSection" style="display: none;">
+            <div class="section-title">3. 最新の相手メッセージ</div>
+            <label for="inputMessage">相手から来た最新メッセージ</label>
+            <textarea id="inputMessage" placeholder="例：休みは買い物とかご飯に行ったりしています！冬は家でYouTube観ることも多いです。"></textarea>
+          </div>
+
+          <div class="panel section">
+            <div class="section-title">4. 会話履歴</div>
+
+            <div class="grid">
+              <div>
+                <label for="historyRole">追加する発言者</label>
+                <select id="historyRole">
+                  <option value="them">相手</option>
+                  <option value="me">自分</option>
+                </select>
+              </div>
+
+              <div>
+                <label>&nbsp;</label>
+                <button class="neutral-button" id="clearHistoryButton">履歴をすべて削除</button>
+              </div>
+
+              <div class="full">
+                <label for="historyInput">会話を追加</label>
+                <textarea id="historyInput" placeholder="例：最近は映画を見ることが多いです。"></textarea>
+              </div>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <button class="sub-button" id="addHistoryButton">会話履歴に追加</button>
+            </div>
+
+            <div class="small-text">
+              履歴を入れておくと、前の会話を踏まえた文章にしやすくなります。
+            </div>
+
+            <div class="history-list" id="historyList"></div>
+          </div>
+
+          <div class="panel section">
+            <div class="section-title">5. ON / OFF 設定</div>
+
+            <div class="switch-list">
+              <div class="switch-item">
+                <div class="switch-label">こちらから質問する</div>
+                <label class="switch">
+                  <input type="checkbox" id="includeQuestion" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="switch-item">
+                <div class="switch-label">自分のプロフィールを入れる</div>
+                <label class="switch">
+                  <input type="checkbox" id="includeMyProfile" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="switch-item">
+                <div class="switch-label">相手プロフィールを反映する</div>
+                <label class="switch">
+                  <input type="checkbox" id="includeTargetProfile" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="switch-item">
+                <div class="switch-label">共感を入れる</div>
+                <label class="switch">
+                  <input type="checkbox" id="includeEmpathy" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="switch-item">
+                <div class="switch-label">褒める感じを入れる</div>
+                <label class="switch">
+                  <input type="checkbox" id="includeCompliment" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="switch-item">
+                <div class="switch-label">共通点を入れる</div>
+                <label class="switch">
+                  <input type="checkbox" id="includeCommonPoint" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="switch-item">
+                <div class="switch-label">絵文字を入れる</div>
+                <label class="switch">
+                  <input type="checkbox" id="includeEmoji" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel section">
+            <div class="section-title">6. 返信の雰囲気</div>
+
+            <div class="grid">
+              <div>
+                <label for="tone">返信トーン</label>
+                <select id="tone">
+                  <option value="polite">丁寧</option>
+                  <option value="friendly" selected>親しみやすい</option>
+                  <option value="calm">落ち着いた大人っぽさ</option>
+                  <option value="light">少し軽め</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="length">返信の長さ</label>
+                <select id="length">
+                  <option value="short">短め</option>
+                  <option value="normal" selected>普通</option>
+                  <option value="long">やや長め</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px;">
+              <button class="main-button" id="generateButton">文章案を作る</button>
+            </div>
+
+            <div class="message" id="message"></div>
+          </div>
+
+          <div class="result-area" id="resultArea"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================
+    // 0. アプリ全体データ
+    // =========================
+    const STORAGE_KEY = "matchingReplyAssistantThreadsV2";
+
+    const defaultAppData = {
+      myProfile: {
+        name: "",
+        age: "",
+        job: "",
+        hobbies: "",
+        weekend: "",
+        goal: "natural"
+      },
+      settings: {
+        includeQuestion: true,
+        includeMyProfile: true,
+        includeTargetProfile: true,
+        includeEmpathy: true,
+        includeCompliment: true,
+        includeCommonPoint: true,
+        includeEmoji: false,
+        tone: "friendly",
+        length: "normal"
+      },
+      currentMode: "first",
+      selectedThreadId: null,
+      threads: []
+    };
+
+    let appData = JSON.parse(JSON.stringify(defaultAppData));
+
+    // =========================
+    // 1. HTML要素
+    // =========================
+    const myName = document.getElementById("myName");
+    const myAge = document.getElementById("myAge");
+    const myJob = document.getElementById("myJob");
+    const myHobbies = document.getElementById("myHobbies");
+    const myWeekend = document.getElementById("myWeekend");
+    const myGoal = document.getElementById("myGoal");
+    const saveMyProfileButton = document.getElementById("saveMyProfileButton");
+
+    const newThreadName = document.getElementById("newThreadName");
+    const addThreadButton = document.getElementById("addThreadButton");
+    const threadList = document.getElementById("threadList");
+    const saveThreadButton = document.getElementById("saveThreadButton");
+    const deleteThreadButton = document.getElementById("deleteThreadButton");
+
+    const noThreadMessage = document.getElementById("noThreadMessage");
+    const threadEditor = document.getElementById("threadEditor");
+
+    const targetName = document.getElementById("targetName");
+    const targetAge = document.getElementById("targetAge");
+    const targetJob = document.getElementById("targetJob");
+    const targetHobbies = document.getElementById("targetHobbies");
+    const targetWeekend = document.getElementById("targetWeekend");
+    const targetIntro = document.getElementById("targetIntro");
+    const conversationStage = document.getElementById("conversationStage");
+
+    const modeFirstButton = document.getElementById("modeFirstButton");
+    const modeReplyButton = document.getElementById("modeReplyButton");
+    const modeDescription = document.getElementById("modeDescription");
+    const messageSection = document.getElementById("messageSection");
+    const inputMessage = document.getElementById("inputMessage");
+
+    const historyRole = document.getElementById("historyRole");
+    const historyInput = document.getElementById("historyInput");
+    const addHistoryButton = document.getElementById("addHistoryButton");
+    const clearHistoryButton = document.getElementById("clearHistoryButton");
+    const historyList = document.getElementById("historyList");
+
+    const includeQuestion = document.getElementById("includeQuestion");
+    const includeMyProfile = document.getElementById("includeMyProfile");
+    const includeTargetProfile = document.getElementById("includeTargetProfile");
+    const includeEmpathy = document.getElementById("includeEmpathy");
+    const includeCompliment = document.getElementById("includeCompliment");
+    const includeCommonPoint = document.getElementById("includeCommonPoint");
+    const includeEmoji = document.getElementById("includeEmoji");
+    const tone = document.getElementById("tone");
+    const length = document.getElementById("length");
+
+    const generateButton = document.getElementById("generateButton");
+    const resultArea = document.getElementById("resultArea");
+    const message = document.getElementById("message");
+
+    // =========================
+    // 2. 基本ユーティリティ
+    // =========================
+    function saveAppData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    function loadAppData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+
+      try {
+        const parsed = JSON.parse(saved);
+        appData = {
+          ...defaultAppData,
+          ...parsed,
+          myProfile: { ...defaultAppData.myProfile, ...(parsed.myProfile || {}) },
+          settings: { ...defaultAppData.settings, ...(parsed.settings || {}) },
+          threads: Array.isArray(parsed.threads) ? parsed.threads : []
+        };
+      } catch (error) {
+        console.error("保存データの読み込みに失敗しました", error);
+      }
+    }
+
+    function showMessage(text) {
+      message.textContent = text;
+      setTimeout(() => {
+        message.textContent = "";
+      }, 2000);
+    }
+
+    function getSelectedThread() {
+      return appData.threads.find(thread => thread.id === appData.selectedThreadId) || null;
+    }
+
+    function createThread(name) {
+      return {
+        id: Date.now(),
+        name: name || "新しい相手",
+        age: "",
+        job: "",
+        hobbies: "",
+        weekend: "",
+        intro: "",
+        conversationStage: "early",
+        latestMessage: "",
+        history: []
+      };
+    }
+
+    function containsAny(text, words) {
+      return words.some(word => text.includes(word));
+    }
+
+    function normalizeText(text) {
+      return text
+        .replace(/\s+/g, " ")
+        .replace(/。\s*。/g, "。")
+        .replace(/！\s*！/g, "！")
+        .replace(/\?\s*\?/g, "？")
+        .trim();
+    }
+
+    function addEmoji(text, enabled, variant) {
+      if (!enabled) return text;
+      const emojis = ["😊", "✨", "😄"];
+      return text + " " + emojis[variant];
+    }
+
+    function recentHistory(thread, limit = 6) {
+      if (!thread || !Array.isArray(thread.history)) return [];
+      return thread.history.slice(-limit);
+    }
+
+    function historyContains(thread, keyword) {
+      return recentHistory(thread, 12).some(item => item.text.includes(keyword));
+    }
+
+    function countHistoryKeyword(thread, keywords) {
+      return recentHistory(thread, 12).reduce((count, item) => {
+        return count + (keywords.some(word => item.text.includes(word)) ? 1 : 0);
+      }, 0);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function stageLabel(stage) {
+      const labels = {
+        first: "初回",
+        early: "やり取り序盤",
+        middle: "2〜3往復後",
+        beforeMeet: "会う流れを作りたい段階"
+      };
+      return labels[stage] || "未設定";
+    }
+
+    // =========================
+    // 3. 描画
+    // =========================
+    function renderMyProfile() {
+      myName.value = appData.myProfile.name || "";
+      myAge.value = appData.myProfile.age || "";
+      myJob.value = appData.myProfile.job || "";
+      myHobbies.value = appData.myProfile.hobbies || "";
+      myWeekend.value = appData.myProfile.weekend || "";
+      myGoal.value = appData.myProfile.goal || "natural";
+    }
+
+    function renderSettings() {
+      includeQuestion.checked = appData.settings.includeQuestion;
+      includeMyProfile.checked = appData.settings.includeMyProfile;
+      includeTargetProfile.checked = appData.settings.includeTargetProfile;
+      includeEmpathy.checked = appData.settings.includeEmpathy;
+      includeCompliment.checked = appData.settings.includeCompliment;
+      includeCommonPoint.checked = appData.settings.includeCommonPoint;
+      includeEmoji.checked = appData.settings.includeEmoji;
+      tone.value = appData.settings.tone;
+      length.value = appData.settings.length;
+    }
+
+    function renderMode() {
+      if (appData.currentMode === "first") {
+        modeFirstButton.classList.add("active");
+        modeReplyButton.classList.remove("active");
+        messageSection.style.display = "none";
+        modeDescription.textContent = "初回メッセージ向けの文章を作ります。相手プロフィールを中心に使います。";
+      } else {
+        modeReplyButton.classList.add("active");
+        modeFirstButton.classList.remove("active");
+        messageSection.style.display = "block";
+        modeDescription.textContent = "最新メッセージと会話履歴を踏まえた返信を作ります。";
+      }
+    }
+
+    function renderThreadList() {
+      threadList.innerHTML = "";
+
+      if (appData.threads.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "small-text";
+        empty.textContent = "まだ相手がいません。左上から追加してください。";
+        threadList.appendChild(empty);
+        return;
+      }
+
+      appData.threads.forEach(thread => {
+        const item = document.createElement("div");
+        item.className = "thread-item";
+        if (thread.id === appData.selectedThreadId) {
+          item.classList.add("active");
+        }
+
+        const lastHistory = thread.history && thread.history.length > 0
+          ? thread.history[thread.history.length - 1].text.slice(0, 28)
+          : "履歴なし";
+
+        item.innerHTML = `
+          <div class="thread-name">${escapeHtml(thread.name || "名前未設定")}</div>
+          <div class="thread-meta">
+            段階: ${stageLabel(thread.conversationStage)}<br>
+            趣味: ${escapeHtml(thread.hobbies || "未入力")}<br>
+            履歴: ${escapeHtml(lastHistory)}${lastHistory.length >= 28 ? "..." : ""}
+          </div>
+        `;
+
+        item.addEventListener("click", () => {
+          appData.selectedThreadId = thread.id;
+          saveAppData();
+          renderAll();
+        });
+
+        threadList.appendChild(item);
+      });
+    }
+
+    function renderThreadEditor() {
+      const thread = getSelectedThread();
+
+      if (!thread) {
+        noThreadMessage.style.display = "block";
+        threadEditor.style.display = "none";
+        historyList.innerHTML = "";
+        inputMessage.value = "";
+        return;
+      }
+
+      noThreadMessage.style.display = "none";
+      threadEditor.style.display = "block";
+
+      targetName.value = thread.name || "";
+      targetAge.value = thread.age || "";
+      targetJob.value = thread.job || "";
+      targetHobbies.value = thread.hobbies || "";
+      targetWeekend.value = thread.weekend || "";
+      targetIntro.value = thread.intro || "";
+      conversationStage.value = thread.conversationStage || "early";
+      inputMessage.value = thread.latestMessage || "";
+
+      renderHistoryList(thread);
+    }
+
+    function renderHistoryList(thread) {
+      historyList.innerHTML = "";
+
+      if (!thread || !thread.history || thread.history.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "small-text";
+        empty.textContent = "まだ会話履歴はありません。";
+        historyList.appendChild(empty);
+        return;
+      }
+
+      const reversed = [...thread.history].reverse();
+
+      reversed.forEach((item, index) => {
+        const realIndex = thread.history.length - 1 - index;
+        const wrapper = document.createElement("div");
+        wrapper.className = "history-item";
+
+        wrapper.innerHTML = `
+          <div class="history-role">${item.role === "me" ? "自分" : "相手"}</div>
+          <div class="history-text">${escapeHtml(item.text)}</div>
+          <div class="history-actions">
+            <button class="danger-button" data-history-index="${realIndex}">この履歴を削除</button>
+          </div>
+        `;
+
+        const button = wrapper.querySelector("button");
+        button.addEventListener("click", () => {
+          const selectedThread = getSelectedThread();
+          if (!selectedThread) return;
+
+          selectedThread.history.splice(realIndex, 1);
+          saveAppData();
+          renderAll();
+          showMessage("履歴を削除しました");
+        });
+
+        historyList.appendChild(wrapper);
+      });
+    }
+
+    function renderAll() {
+      renderMyProfile();
+      renderSettings();
+      renderMode();
+      renderThreadList();
+      renderThreadEditor();
+    }
+
+    // =========================
+    // 4. 入力→データ反映
+    // =========================
+    function saveMyProfile() {
+      appData.myProfile = {
+        name: myName.value.trim(),
+        age: myAge.value.trim(),
+        job: myJob.value.trim(),
+        hobbies: myHobbies.value.trim(),
+        weekend: myWeekend.value.trim(),
+        goal: myGoal.value
+      };
+      saveAppData();
+      showMessage("自分プロフィールを保存しました");
+    }
+
+    function saveCurrentThread() {
+      const thread = getSelectedThread();
+      if (!thread) {
+        showMessage("先に相手を選んでください");
+        return;
+      }
+
+      thread.name = targetName.value.trim() || "名前未設定";
+      thread.age = targetAge.value.trim();
+      thread.job = targetJob.value.trim();
+      thread.hobbies = targetHobbies.value.trim();
+      thread.weekend = targetWeekend.value.trim();
+      thread.intro = targetIntro.value.trim();
+      thread.conversationStage = conversationStage.value;
+      thread.latestMessage = inputMessage.value.trim();
+
+      saveAppData();
+      renderAll();
+      showMessage("相手情報を保存しました");
+    }
+
+    function saveSettingsFromForm() {
+      appData.settings = {
+        includeQuestion: includeQuestion.checked,
+        includeMyProfile: includeMyProfile.checked,
+        includeTargetProfile: includeTargetProfile.checked,
+        includeEmpathy: includeEmpathy.checked,
+        includeCompliment: includeCompliment.checked,
+        includeCommonPoint: includeCommonPoint.checked,
+        includeEmoji: includeEmoji.checked,
+        tone: tone.value,
+        length: length.value
+      };
+      saveAppData();
+    }
+
+    // =========================
+    // 5. トーン部品
+    // =========================
+    function getToneParts(selectedTone) {
+      const toneMap = {
+        polite: {
+          empathy: ["そうなんですね。", "わかります。", "いいですね。"],
+          compliment: ["素敵ですね。", "いい過ごし方ですね。", "自然体でいいですね。"],
+          askEnd: "か？"
+        },
+        friendly: {
+          empathy: ["わかります。", "いいですね。", "それすごくわかります。"],
+          compliment: ["素敵ですね。", "いい感じですね。", "楽しそうでいいですね。"],
+          askEnd: "か？"
+        },
+        calm: {
+          empathy: ["わかる気がします。", "いいですね。", "そういう過ごし方っていいですよね。"],
+          compliment: ["落ち着いていて素敵ですね。", "大人っぽくていいですね。", "丁寧な感じがして素敵です。"],
+          askEnd: "か？"
+        },
+        light: {
+          empathy: ["わかります！", "いいですね！", "それめっちゃわかります！"],
+          compliment: ["素敵ですね！", "楽しそうですね！", "いい感じですね！"],
+          askEnd: "？"
+        }
+      };
+
+      return toneMap[selectedTone];
+    }
+
+    // =========================
+    // 6. 文章生成部品
+    // =========================
+    function buildMyProfileSentence(profile, selectedLength) {
+      const parts = [];
+
+      if (profile.hobbies) {
+        if (selectedLength === "short") {
+          parts.push(`自分は${profile.hobbies}が好きです`);
+        } else if (selectedLength === "normal") {
+          parts.push(`自分も${profile.hobbies}が好きです`);
+        } else {
+          parts.push(`自分は${profile.hobbies}が好きで、休みの日はそういう時間を過ごすことが多いです`);
+        }
+      }
+
+      if (profile.weekend && selectedLength === "long") {
+        parts.push(`休日は${profile.weekend}をすることが多いです`);
+      }
+
+      if (profile.job && selectedLength === "long") {
+        parts.push(`普段は${profile.job}をしています`);
+      }
+
+      if (parts.length === 0) return "";
+      return parts.join("。") + "。";
+    }
+
+    function getTargetProfileHook(profile, variant) {
+      if (profile.hobbies) {
+        const patterns = [
+          `${profile.hobbies}がお好きなんですね。`,
+          `${profile.hobbies}が好きなの、いいですね。`,
+          `${profile.hobbies}が趣味なんですね。素敵です。`
+        ];
+        return patterns[variant];
+      }
+
+      if (profile.weekend) {
+        const patterns = [
+          `休日の過ごし方、いいですね。`,
+          `${profile.weekend}って素敵ですね。`,
+          `休みの日の過ごし方に惹かれました。`
+        ];
+        return patterns[variant];
+      }
+
+      if (profile.job) {
+        const patterns = [
+          `${profile.job}をされているんですね。`,
+          `お仕事の雰囲気も素敵だなと思いました。`,
+          `${profile.job}ってすごいですね。`
+        ];
+        return patterns[variant];
+      }
+
+      if (profile.intro) {
+        const patterns = [
+          `プロフィール拝見して気になりました。`,
+          `自己紹介の雰囲気が素敵だなと思いました。`,
+          `プロフィールを見てメッセージしてみました。`
+        ];
+        return patterns[variant];
+      }
+
+      return "";
+    }
+
+    function getCommonPointSentence(targetProfile, myProfile, variant) {
+      if (!targetProfile.hobbies || !myProfile.hobbies) return "";
+
+      const patterns = [
+        `自分も${myProfile.hobbies}が好きなので、ちょっと親近感がありました。`,
+        `自分も${myProfile.hobbies}が好きなので気になりました。`,
+        `自分も${myProfile.hobbies}が好きで、共通点がありそうだなと思いました。`
+      ];
+      return patterns[variant];
+    }
+
+    function getFirstQuestion(targetProfile, askEnd, thread) {
+      if (targetProfile.hobbies && !historyContains(thread, "最近ハマって")) {
+        return `${targetProfile.hobbies}だと、最近ハマっているものってあります${askEnd}`;
+      }
+
+      if (targetProfile.weekend && !historyContains(thread, "休日")) {
+        return `休日はどんなふうに過ごすことが多いんです${askEnd}`;
+      }
+
+      if (targetProfile.job && !historyContains(thread, "お仕事")) {
+        return `お仕事って普段どんな感じなんです${askEnd}`;
+      }
+
+      return `普段はどんなことをして過ごすことが多いんです${askEnd}`;
+    }
+
+    function detectConversationFocus(thread, targetProfile) {
+      const foodCount = countHistoryKeyword(thread, ["ご飯", "カフェ", "ランチ", "ディナー", "お店"]);
+      const movieCount = countHistoryKeyword(thread, ["映画", "Netflix", "ドラマ"]);
+      const holidayCount = countHistoryKeyword(thread, ["休日", "休み", "土日"]);
+      const outingCount = countHistoryKeyword(thread, ["旅行", "カフェ", "ご飯", "出かけ"]);
+
+      if (foodCount >= 2) return "food";
+      if (movieCount >= 2) return "movie";
+      if (holidayCount >= 2) return "holiday";
+      if (outingCount >= 2) return "outing";
+      if (targetProfile.hobbies && targetProfile.hobbies.includes("映画")) return "movie";
+      if (targetProfile.hobbies && (targetProfile.hobbies.includes("カフェ") || targetProfile.hobbies.includes("ご飯"))) return "food";
+      return "general";
+    }
+
+    function getReplyBaseSentence(text, variant, thread) {
+      const focus = detectConversationFocus(thread, thread);
+
+      if (containsAny(text, ["休み", "休日", "休みの日"])) {
+        const patterns = [
+          "休日の過ごし方って、その人らしさが出ますよね。",
+          "休みの日の話って、聞いていてイメージが湧きやすくていいですね。",
+          "そういう休日の過ごし方、すごく自然でいいなと思いました。"
+        ];
+        return patterns[variant];
+      }
+
+      if (containsAny(text, ["買い物", "ショッピング", "服", "雑貨"])) {
+        const patterns = [
+          "買い物って気分転換にもなっていいですよね。",
+          "買い物が好きな人って、話していて楽しそうな印象があります。",
+          "買い物を楽しめるのって素敵だなと思います。"
+        ];
+        return patterns[variant];
+      }
+
+      if (containsAny(text, ["ご飯", "食べ", "カフェ", "ランチ", "ディナー", "お店"])) {
+        const patterns = [
+          "ご飯の話って、聞いているだけでちょっと楽しくなりますよね。",
+          "食べることが好きな人だと話しやすくていいですね。",
+          "ご飯を楽しめる感じって、すごくいいなと思います。"
+        ];
+        return patterns[variant];
+      }
+
+      if (containsAny(text, ["YouTube", "ユーチューブ", "動画", "家で"])) {
+        const patterns = [
+          "家でゆっくり過ごす時間も大事ですよね。",
+          "のんびりした過ごし方っていいですよね。",
+          "家時間を楽しめるのって素敵だなと思います。"
+        ];
+        return patterns[variant];
+      }
+
+      if (containsAny(text, ["映画"])) {
+        const patterns = [
+          "映画が好きな人の話って聞いていて面白いですよね。",
+          "映画の好みってその人らしさが出ますよね。",
+          "映画を楽しめるのっていいなと思います。"
+        ];
+        return patterns[variant];
+      }
+
+      if (focus === "food") {
+        const patterns = [
+          "食べたり出かけたりする話って、会話が広がりやすくていいですね。",
+          "ご飯とかカフェの話題って自然に盛り上がりやすいですよね。",
+          "そういう外で楽しめる話題、いいなと思います。"
+        ];
+        return patterns[variant];
+      }
+
+      if (focus === "movie") {
+        const patterns = [
+          "映画の話って、好みが見えて面白いですよね。",
+          "作品の話って自然に会話が広がるのでいいですね。",
+          "映画の好みを聞くと、その人らしさが出ますよね。"
+        ];
+        return patterns[variant];
+      }
+
+      const patterns = [
+        "話していてイメージが湧きやすくていいですね。",
+        "自然体な感じが伝わってきて素敵だなと思いました。",
+        "そういう雰囲気、いいなと思いました。"
+      ];
+      return patterns[variant];
+    }
+
+    function getReplyQuestion(text, targetProfile, askEnd, thread) {
+      const alreadyAskedHoliday = historyContains(thread, "休日") || historyContains(thread, "休み");
+      const alreadyAskedFood = historyContains(thread, "お店") || historyContains(thread, "ジャンル");
+      const alreadyAskedMovie = historyContains(thread, "映画") || historyContains(thread, "作品");
+
+      if (containsAny(text, ["休み", "休日", "休みの日"]) && !alreadyAskedHoliday) {
+        return `最近はどんな過ごし方をすることが多いんです${askEnd}`;
+      }
+
+      if (containsAny(text, ["買い物", "ショッピング", "服", "雑貨"])) {
+        return `買い物だと、どんなものを見ることが多いんです${askEnd}`;
+      }
+
+      if (containsAny(text, ["ご飯", "食べ", "カフェ", "ランチ", "ディナー", "お店"]) && !alreadyAskedFood) {
+        return `ご飯だと、どんなジャンルのお店が好きなんです${askEnd}`;
+      }
+
+      if (containsAny(text, ["YouTube", "ユーチューブ", "動画"])) {
+        return `YouTubeはどんなジャンルをよく見るんです${askEnd}`;
+      }
+
+      if (containsAny(text, ["映画"]) && !alreadyAskedMovie) {
+        return `映画はどんなジャンルを観ることが多いんです${askEnd}`;
+      }
+
+      if (targetProfile.hobbies && !alreadyAskedFood && (targetProfile.hobbies.includes("カフェ") || targetProfile.hobbies.includes("ご飯"))) {
+        return `プロフィールだと${targetProfile.hobbies}もお好きそうでしたが、最近行ってよかったお店とかあります${askEnd}`;
+      }
+
+      if (targetProfile.hobbies && !alreadyAskedMovie && targetProfile.hobbies.includes("映画")) {
+        return `プロフィールだと${targetProfile.hobbies}もお好きそうでしたが、最近観てよかった作品あります${askEnd}`;
+      }
+
+      return `その話、もう少し詳しく聞いてみたいです。普段はどんな感じなんです${askEnd}`;
+    }
+
+    function buildGoalSentence(goal, stage, variant) {
+      if (goal === "invite" || stage === "beforeMeet") {
+        const patterns = [
+          "話していると、実際に会って話したら楽しそうだなと思います。",
+          "こういう話題って、実際に会って話しても盛り上がりそうですよね。",
+          "やり取りしていて、すごく話しやすそうだなと思いました。"
+        ];
+        return patterns[variant];
+      }
+
+      if (goal === "meet") {
+        const patterns = [
+          "やり取りしていて、自然に会話しやすそうだなと思いました。",
+          "こういう話題って距離が縮まりやすくていいですね。",
+          "話していて、雰囲気が合いそうだなと思いました。"
+        ];
+        return patterns[variant];
+      }
+
+      return "";
+    }
+
+    // =========================
+    // 7. 文章生成
+    // =========================
+    function buildFirstMessage(thread, myProfile, settings, variant) {
+      const toneParts = getToneParts(settings.tone);
+      let text = "";
+
+      if (settings.includeEmpathy) {
+        const firstIntro = myProfile.name
+          ? `はじめまして、${myProfile.name}です。`
+          : "はじめまして。";
+
+        const intros = [
+          firstIntro,
+          "プロフィール拝見しました。",
+          "はじめまして、プロフィール見て気になりました。"
+        ];
+        text += intros[variant] + " ";
+      }
+
+      if (settings.includeCompliment) {
+        text += toneParts.compliment[variant] + " ";
+      }
+
+      if (settings.includeTargetProfile) {
+        const hook = getTargetProfileHook(thread, variant);
+        if (hook) {
+          text += hook + " ";
+        }
+      }
+
+      if (settings.includeCommonPoint) {
+        const commonPoint = getCommonPointSentence(thread, myProfile, variant);
+        if (commonPoint) {
+          text += commonPoint + " ";
+        }
+      }
+
+      const goalSentence = buildGoalSentence(myProfile.goal, thread.conversationStage, variant);
+      if (goalSentence && settings.length !== "short") {
+        text += goalSentence + " ";
+      }
+
+      if (settings.includeMyProfile) {
+        const mySentence = buildMyProfileSentence(myProfile, settings.length);
+        if (mySentence && (settings.length === "long" || variant === 1)) {
+          text += mySentence + " ";
+        }
+      }
+
+      if (settings.includeQuestion) {
+        text += getFirstQuestion(thread, toneParts.askEnd, thread);
+      }
+
+      text = normalizeText(text);
+      text = addEmoji(text, settings.includeEmoji, variant);
+      return text;
+    }
+
+    function buildReplyMessage(thread, myProfile, settings, variant) {
+      const toneParts = getToneParts(settings.tone);
+      const originalText = thread.latestMessage || "";
+      let reply = "";
+
+      if (settings.includeEmpathy) {
+        reply += toneParts.empathy[variant] + " ";
+      }
+
+      if (settings.includeCompliment) {
+        reply += toneParts.compliment[variant] + " ";
+      }
+
+      reply += getReplyBaseSentence(originalText, variant, thread) + " ";
+
+      const goalSentence = buildGoalSentence(myProfile.goal, thread.conversationStage, variant);
+      if (goalSentence && (thread.conversationStage === "middle" || thread.conversationStage === "beforeMeet")) {
+        reply += goalSentence + " ";
+      }
+
+      if (settings.includeTargetProfile && thread.hobbies && (settings.length === "long" || variant === 2)) {
+        reply += `${thread.hobbies}がお好きそうな感じもあって、話していて楽しそうだなと思いました。 `;
+      }
+
+      if (settings.includeMyProfile) {
+        const mySentence = buildMyProfileSentence(myProfile, settings.length);
+        if (mySentence) {
+          if (settings.length === "short") {
+            if (variant === 1) reply += mySentence + " ";
+          } else {
+            reply += mySentence + " ";
+          }
+        }
+      }
+
+      if (settings.includeQuestion) {
+        reply += getReplyQuestion(originalText, thread, toneParts.askEnd, thread);
+      }
+
+      if (thread.conversationStage === "beforeMeet" && variant === 2 && myProfile.goal !== "natural") {
+        const focus = detectConversationFocus(thread, thread);
+
+        if (focus === "food") {
+          reply += " 話していると、今度ご飯とかカフェの話も直接してみたくなります。";
+        } else if (focus === "movie") {
+          reply += " 映画の話、実際に会って話しても盛り上がりそうですね。";
+        } else {
+          reply += " やり取りしていて、直接会って話しても楽しそうだなと思います。";
+        }
+      }
+
+      reply = normalizeText(reply);
+      reply = addEmoji(reply, settings.includeEmoji, variant);
+      return reply;
+    }
+
+    function generateReplies() {
+      const thread = getSelectedThread();
+      if (!thread) return [];
+
+      const myProfile = appData.myProfile;
+      const settings = appData.settings;
+
+      if (appData.currentMode === "reply" && !thread.latestMessage.trim()) {
+        return [];
+      }
+
+      if (appData.currentMode === "first") {
+        return [
+          buildFirstMessage(thread, myProfile, settings, 0),
+          buildFirstMessage(thread, myProfile, settings, 1),
+          buildFirstMessage(thread, myProfile, settings, 2)
+        ];
+      }
+
+      return [
+        buildReplyMessage(thread, myProfile, settings, 0),
+        buildReplyMessage(thread, myProfile, settings, 1),
+        buildReplyMessage(thread, myProfile, settings, 2)
+      ];
+    }
+
+    // =========================
+    // 8. 結果描画
+    // =========================
+    function createReplyCard(replyText, index) {
+      const card = document.createElement("div");
+      card.className = "reply-card";
+
+      const thread = getSelectedThread();
+      const badges = [];
+
+      if (thread) {
+        badges.push(`<span class="badge">${stageLabel(thread.conversationStage)}</span>`);
+      }
+      badges.push(`<span class="badge">${appData.currentMode === "first" ? "初回メッセージ" : "返信"}</span>`);
+
+      card.innerHTML = `
+        <div>${badges.join("")}</div>
+        <div class="reply-title">文章案 ${index + 1}</div>
+        <div class="reply-text">${escapeHtml(replyText)}</div>
+      `;
+
+      const buttonWrap = document.createElement("div");
+      buttonWrap.className = "button-row";
+
+      const useButton = document.createElement("button");
+      useButton.className = "main-button";
+      useButton.textContent = "この文章を使う";
+
+      useButton.addEventListener("click", async () => {
+        const selectedThread = getSelectedThread();
+        if (!selectedThread) {
+          showMessage("先に相手を選んでください");
+          return;
+        }
+
+        selectedThread.history.push({
+          role: "me",
+          text: replyText
+        });
+
+        if (appData.currentMode === "reply") {
+          selectedThread.latestMessage = "";
+          inputMessage.value = "";
+        }
+
+        saveAppData();
+        renderAll();
+
+        try {
+          await navigator.clipboard.writeText(replyText);
+          showMessage("履歴に追加してコピーしました");
+        } catch (error) {
+          showMessage("会話履歴に追加しました");
+        }
+      });
+
+      const copyButton = document.createElement("button");
+      copyButton.className = "sub-button";
+      copyButton.textContent = "この文章をコピー";
+
+      copyButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(replyText);
+          showMessage("コピーしました");
+        } catch (error) {
+          showMessage("コピーに失敗しました");
+        }
+      });
+
+      buttonWrap.appendChild(useButton);
+      buttonWrap.appendChild(copyButton);
+
+      card.appendChild(buttonWrap);
+      return card;
+    }
+
+    function renderReplies(replies) {
+      resultArea.innerHTML = "";
+
+      if (replies.length === 0) {
+        if (!getSelectedThread()) {
+          showMessage("先に相手スレッドを選んでください");
+        } else if (appData.currentMode === "reply") {
+          showMessage("返信モードでは相手の最新メッセージを入力してください");
+        } else {
+          showMessage("文章を作れませんでした");
+        }
+        return;
+      }
+
+      replies.forEach((reply, index) => {
+        resultArea.appendChild(createReplyCard(reply, index));
+      });
+    }
+
+    // =========================
+    // 9. イベント
+    // =========================
+    saveMyProfileButton.addEventListener("click", saveMyProfile);
+
+    addThreadButton.addEventListener("click", () => {
+      const name = newThreadName.value.trim();
+      const newThread = createThread(name || "新しい相手");
+
+      appData.threads.unshift(newThread);
+      appData.selectedThreadId = newThread.id;
+      newThreadName.value = "";
+
+      saveAppData();
+      renderAll();
+      showMessage("新しい相手を追加しました");
+    });
+
+    saveThreadButton.addEventListener("click", saveCurrentThread);
+
+    deleteThreadButton.addEventListener("click", () => {
+      const thread = getSelectedThread();
+      if (!thread) {
+        showMessage("削除する相手を選んでください");
+        return;
+      }
+
+      const ok = confirm(`「${thread.name || "この相手"}」を削除しますか？`);
+      if (!ok) return;
+
+      appData.threads = appData.threads.filter(item => item.id !== thread.id);
+
+      if (appData.threads.length > 0) {
+        appData.selectedThreadId = appData.threads[0].id;
+      } else {
+        appData.selectedThreadId = null;
+      }
+
+      saveAppData();
+      resultArea.innerHTML = "";
+      renderAll();
+      showMessage("相手を削除しました");
+    });
+
+    modeFirstButton.addEventListener("click", () => {
+      appData.currentMode = "first";
+      saveAppData();
+      renderMode();
+    });
+
+    modeReplyButton.addEventListener("click", () => {
+      appData.currentMode = "reply";
+      saveAppData();
+      renderMode();
+    });
+
+    addHistoryButton.addEventListener("click", () => {
+      const thread = getSelectedThread();
+      if (!thread) {
+        showMessage("先に相手を選んでください");
+        return;
+      }
+
+      const text = historyInput.value.trim();
+      if (!text) {
+        showMessage("履歴に追加する文章を入力してください");
+        return;
+      }
+
+      thread.history.push({
+        role: historyRole.value,
+        text
+      });
+
+      historyInput.value = "";
+      saveAppData();
+      renderAll();
+      showMessage("履歴を追加しました");
+    });
+
+    clearHistoryButton.addEventListener("click", () => {
+      const thread = getSelectedThread();
+      if (!thread) {
+        showMessage("先に相手を選んでください");
+        return;
+      }
+
+      const ok = confirm("この相手の会話履歴をすべて削除しますか？");
+      if (!ok) return;
+
+      thread.history = [];
+      saveAppData();
+      renderAll();
+      showMessage("会話履歴を削除しました");
+    });
+
+    generateButton.addEventListener("click", () => {
+      const thread = getSelectedThread();
+      if (thread) {
+        saveCurrentThread();
+      }
+      saveMyProfile();
+      saveSettingsFromForm();
+
+      const replies = generateReplies();
+      renderReplies(replies);
+    });
+
+    [
+      includeQuestion,
+      includeMyProfile,
+      includeTargetProfile,
+      includeEmpathy,
+      includeCompliment,
+      includeCommonPoint,
+      includeEmoji,
+      tone,
+      length
+    ].forEach(element => {
+      element.addEventListener("change", saveSettingsFromForm);
+      element.addEventListener("input", saveSettingsFromForm);
+    });
+
+    // =========================
+    // 10. 初期化
+    // =========================
+    loadAppData();
+    renderAll();
+  </script>
+</body>
+</html>
